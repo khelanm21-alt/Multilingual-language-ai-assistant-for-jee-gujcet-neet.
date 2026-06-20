@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VidyaBot — Premium GUJCET · JEE · NEET AI Tutor</title>
+  
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+  
+  <!-- Tabler Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.44.0/tabler-icons.min.css">
+  
+  <!-- KaTeX for Beautiful LaTeX Math -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+  
+  <!-- Marked for rich Markdown rendering -->
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  
+  <!-- D3.js and Function Plot for mathematical graphing -->
+  <script src="https://unpkg.com/d3@7/dist/d3.min.js"></script>
+  <script src="https://unpkg.com/function-plot/dist/function-plot.js"></script>
+  
+  <!-- Mermaid.js for structural flowcharts and process diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+  
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body class="theme-physics">
+
+  <!-- AUTH SCREEN (LOGIN / SIGNUP) -->
+  <div class="auth-screen active" id="auth-screen">
+    <div class="auth-container">
+      <div class="auth-logo">
+        <div class="logo-icon"><i class="ti ti-school"></i></div>
+        <h2>VidyaBot</h2>
+        <p>GUJCET · JEE · NEET AI Tutor</p>
+      </div>
+      
+      <!-- LOGIN FORM -->
+      <form id="login-form" class="auth-form" onsubmit="event.preventDefault(); handleLogin();">
+        <h3 class="auth-title">Welcome Back</h3>
+        <p class="auth-subtitle">Log in to continue your customized exam preparation</p>
+        
+        <div class="form-group">
+          <label for="login-email">Email or Username</label>
+          <input type="text" id="login-email" required placeholder="name@example.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="login-password">Password</label>
+          <div class="password-input-wrap">
+            <input type="password" id="login-password" required placeholder="••••••••">
+          </div>
+        </div>
+        
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary btn-block">Log In</button>
+        </div>
+        
+        <p class="auth-switch">Don't have an account? <a href="#" onclick="switchAuthMode('signup')">Sign Up</a></p>
+        <div class="auth-divider"><span>or</span></div>
+        <p class="auth-guest"><a href="#" onclick="continueAsGuest()">Continue as Guest (Limited Questions)</a></p>
+      </form>
+
+      <!-- SIGNUP FORM -->
+      <form id="signup-form" class="auth-form" style="display:none;" onsubmit="event.preventDefault(); handleSignup();">
+        <h3 class="auth-title">Create Account</h3>
+        <p class="auth-subtitle">Join thousands of students cracking competitive exams</p>
+        
+        <div class="form-group">
+          <label for="signup-username">Full Name</label>
+          <input type="text" id="signup-username" required placeholder="e.g. John Doe">
+        </div>
+        
+        <div class="form-group">
+          <label for="signup-email">Email Address</label>
+          <input type="email" id="signup-email" required placeholder="name@example.com">
+        </div>
+        
+        <div class="form-group">
+          <label for="signup-password">Password</label>
+          <div class="password-input-wrap">
+            <input type="password" id="signup-password" required placeholder="Min. 6 chars, 1 uppercase, 1 number">
+          </div>
+        </div>
+        
+        <div class="auth-actions">
+          <button type="submit" class="btn btn-primary btn-block">Create Account</button>
+        </div>
+        
+        <p class="auth-switch">Already have an account? <a href="#" onclick="switchAuthMode('login')">Log In</a></p>
+        <div class="auth-divider"><span>or</span></div>
+        <p class="auth-guest"><a href="#" onclick="continueAsGuest()">Continue as Guest (Limited Questions)</a></p>
+      </form>
+    </div>
+  </div>
+
+  <div class="app-container">
+    
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+      <!-- User Profile Header -->
+      <div class="sidebar-user" id="sidebar-user">
+        <div class="user-avatar" id="user-avatar-initials">G</div>
+        <div class="user-meta">
+          <span class="user-name" id="user-display-name">Guest User</span>
+          <span class="user-tier badge-free" id="user-tier-badge" onclick="openSubscriptionModal()">Free</span>
+        </div>
+        <button class="logout-btn" onclick="handleLogout()" title="Log out">
+          <i class="ti ti-logout"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-scrollable">
+        <!-- Upgrade Promo Box -->
+        <div class="upgrade-promo" id="upgrade-promo-box" onclick="openSubscriptionModal()">
+          <div class="promo-header">
+            <i class="ti ti-crown"></i>
+            <span>VidyaBot PRO</span>
+          </div>
+          <p>Get unlimited doubts solver, step solutions & personalized practice.</p>
+          <button class="btn-upgrade-action">Upgrade Now</button>
+        </div>
+
+        <!-- Saved Doubts / Bookmarks -->
+        <div class="sidebar-section">
+          <div class="section-title">
+            <i class="ti ti-bookmark"></i>
+            <span data-i18n="saved_doubts">Saved Doubts</span>
+          </div>
+          <div class="saved-list" id="saved-list">
+            <div class="saved-empty" data-i18n="no_saved">Bookmarks will appear here. Click "Save" on bot responses to pin them.</div>
+          </div>
+        </div>
+
+        <!-- Questions Solved / Doubt History -->
+        <div class="sidebar-section">
+          <div class="section-title">
+            <i class="ti ti-history"></i>
+            <span>Questions Solved</span>
+          </div>
+          <div class="saved-list" id="questions-solved-list">
+            <div class="solved-empty">No questions asked yet.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sidebar Footer Settings -->
+      <div class="sidebar-footer">
+        <!-- Language selector -->
+        <div class="lang-tabs-container">
+          <span class="footer-label" data-i18n="language">Language:</span>
+          <div class="lang-tabs">
+            <button class="lang-btn" data-lang="gu" onclick="setLang('gu')">ગુ</button>
+            <button class="lang-btn" data-lang="hi" onclick="setLang('hi')">हि</button>
+            <button class="lang-btn active" data-lang="en" onclick="setLang('en')">EN</button>
+          </div>
+        </div>
+
+        <div class="footer-buttons">
+          <button class="footer-action-btn" onclick="openSettingsModal()" title="Settings">
+            <i class="ti ti-settings"></i>
+            <span data-i18n="api_settings">API Settings</span>
+          </button>
+          <button class="footer-action-btn" onclick="clearAllHistory()" title="Clear Chat History">
+            <i class="ti ti-trash"></i>
+            <span data-i18n="clear_chat">Clear Chat</span>
+          </button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CHAT INTERFACE -->
+    <main class="chat-main">
+      <!-- TOP SUBJECT BAR & VIEW TOGGLE -->
+      <header class="chat-header">
+        <button class="sidebar-toggle" onclick="toggleSidebar()">
+          <i class="ti ti-menu-2"></i>
+        </button>
+        
+        <div class="subject-bar">
+          <button class="subj-btn active" data-subj="physics" onclick="setSubject('physics')">
+            <i class="ti ti-atom"></i>
+            <span class="subj-label">Physics</span>
+          </button>
+          <button class="subj-btn" data-subj="chemistry" onclick="setSubject('chemistry')">
+            <i class="ti ti-flask"></i>
+            <span class="subj-label">Chemistry</span>
+          </button>
+          <button class="subj-btn" data-subj="maths" onclick="setSubject('maths')">
+            <i class="ti ti-math-function"></i>
+            <span class="subj-label">Maths</span>
+          </button>
+          <button class="subj-btn" data-subj="biology" onclick="setSubject('biology')">
+            <i class="ti ti-dna"></i>
+            <span class="subj-label">Biology</span>
+          </button>
+        </div>
+
+        <button class="theme-toggle" onclick="toggleDarkMode()" id="theme-toggle-btn" title="Toggle Theme">
+          <i class="ti ti-moon"></i>
+        </button>
+      </header>
+
+      <!-- CHAT TIMELINE AREA -->
+      <div class="chat-area" id="chat-area">
+        <!-- Welcome Screen (Shown when message list is empty) -->
+        <div class="welcome-screen" id="welcome-screen">
+          <div class="welcome-icon">
+            <i class="ti ti-school"></i>
+          </div>
+          <h1 class="welcome-title" id="welcome-title">Ask your doubt in any language</h1>
+          <p class="welcome-subtitle" id="welcome-subtitle">Select a subject above, choose your preferred language, and ask your competitive exam doubts.</p>
+          
+          <div class="welcome-grid">
+            <div class="welcome-card physics-card" onclick="setSubject('physics')">
+              <i class="ti ti-atom"></i>
+              <h3 data-i18n="physics">Physics</h3>
+              <p data-i18n="physics_desc">Mechanics, Electrodynamics, Optics & Modern Physics.</p>
+            </div>
+            <div class="welcome-card chemistry-card" onclick="setSubject('chemistry')">
+              <i class="ti ti-flask"></i>
+              <h3 data-i18n="chemistry">Chemistry</h3>
+              <p data-i18n="chemistry_desc">Organic, Inorganic & Physical concepts.</p>
+            </div>
+            <div class="welcome-card maths-card" onclick="setSubject('maths')">
+              <i class="ti ti-math-function"></i>
+              <h3 data-i18n="maths">Mathematics</h3>
+              <p data-i18n="maths_desc">Calculus, Algebra, Coordinate Geometry & Vectors.</p>
+            </div>
+            <div class="welcome-card biology-card" onclick="setSubject('biology')">
+              <i class="ti ti-dna"></i>
+              <h3 data-i18n="biology">Biology</h3>
+              <p data-i18n="biology_desc">Human Physiology, Plant Biology & Genetics.</p>
+            </div>
+          </div>
+
+          <div class="suggestions-container">
+            <h4 class="suggestions-header" data-i18n="suggested_topics">Suggested Topics</h4>
+            <div class="qs-chips" id="sample-chips"></div>
+          </div>
+        </div>
+
+        <!-- Timeline of messages will go here -->
+        <div class="messages-container" id="messages-container"></div>
+      </div>
+
+      <!-- CHAT INPUT BAR -->
+      <footer class="chat-footer">
+        <div class="input-container">
+          <div class="input-wrap">
+            <textarea id="user-input" rows="1" placeholder="Type your doubt here..."></textarea>
+            <div class="input-actions">
+              <span class="input-hint" id="input-hint">Ask in Gujarati, Hindi, or English</span>
+            </div>
+          </div>
+          <button class="send-btn" id="send-btn" onclick="sendMessage()" disabled>
+            <i class="ti ti-send"></i>
+          </button>
+        </div>
+      </footer>
+    </main>
+  </div>
+
+  <!-- API SETTINGS MODAL -->
+  <div class="modal-backdrop" id="settings-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3><i class="ti ti-key"></i> <span data-i18n="api_settings_title">API Configuration</span></h3>
+        <button class="modal-close" onclick="closeSettingsModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p class="modal-desc" data-i18n="api_desc">VidyaBot uses the Groq Llama-3 API. You can use the default API key provided, or insert your own key below. Keys are stored locally on your browser.</p>
+        <div class="form-group">
+          <label for="api-key-input" data-i18n="api_key_label">Groq API Key:</label>
+          <div class="password-input-wrap">
+            <input type="password" id="api-key-input" placeholder="gsk_...">
+            <button class="toggle-password" onclick="togglePasswordVisibility()"><i class="ti ti-eye"></i></button>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button class="btn btn-secondary" onclick="resetDefaultKey()" data-i18n="reset_default">Reset Default</button>
+          <button class="btn btn-primary" onclick="saveSettings()" data-i18n="save_settings">Save Settings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- BOOKMARK VIEW MODAL -->
+  <div class="modal-backdrop" id="bookmark-modal">
+    <div class="modal-card bookmark-modal-card">
+      <div class="modal-header">
+        <div class="bookmark-header-title">
+          <span class="subj-tag" id="bookmark-subj-tag">Subject</span>
+          <h3 id="bookmark-title">Saved Doubt</h3>
+        </div>
+        <button class="modal-close" onclick="closeBookmarkModal()">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="bookmark-qa">
+          <div class="bookmark-q-box">
+            <div class="q-label" data-i18n="question">Question:</div>
+            <div class="q-text" id="bookmark-question-content"></div>
+          </div>
+          <div class="bookmark-a-box">
+            <div class="a-label" data-i18n="answer">Solution:</div>
+            <div class="a-content-box answer-block" id="bookmark-answer-content"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-danger" id="bookmark-delete-btn"><i class="ti ti-trash"></i> <span data-i18n="remove_bookmark">Remove Bookmark</span></button>
+        <button class="btn btn-secondary" onclick="closeBookmarkModal()"><span data-i18n="close">Close</span></button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SUBSCRIPTION & CHECKOUT MODAL -->
+  <div class="modal-backdrop" id="subscription-modal">
+    <div class="modal-card subscription-modal-card">
+      <div class="modal-header">
+        <h3><i class="ti ti-crown" style="color: gold;"></i> <span>VidyaBot Pro Upgrade</span></h3>
+        <button class="modal-close" onclick="closeSubscriptionModal()">&times;</button>
+      </div>
+      
+      <!-- PRICING SCREEN -->
+      <div class="modal-body" id="pricing-screen-content">
+        <p class="modal-desc text-center">Unlock your full potential with VidyaBot Pro. Solve unlimited doubts, get standard math formatting, and detailed solutions.</p>
+        
+        <div class="pricing-toggle-wrap">
+          <span class="toggle-label active" id="monthly-toggle-label">Monthly</span>
+          <label class="pricing-switch">
+            <input type="checkbox" id="pricing-billing-checkbox" onchange="toggleBillingCycle()">
+            <span class="slider round"></span>
+          </label>
+          <span class="toggle-label" id="yearly-toggle-label">Yearly <span class="badge-discount">Save 45%</span></span>
+        </div>
+
+        <div class="plans-grid">
+          <!-- FREE PLAN -->
+          <div class="plan-card">
+            <div class="plan-header">
+              <h4>Free Tier</h4>
+              <p class="plan-price">₹0</p>
+            </div>
+            <ul class="plan-features">
+              <li><i class="ti ti-check"></i> Solve up to 3 doubts</li>
+              <li><i class="ti ti-check"></i> Standard explanations</li>
+              <li><i class="ti ti-x"></i> No custom practice sets</li>
+              <li><i class="ti ti-x"></i> Standard server speed</li>
+            </ul>
+            <button class="btn btn-secondary btn-block" disabled>Active Plan</button>
+          </div>
+
+          <!-- PRO PLAN -->
+          <div class="plan-card active">
+            <div class="plan-badge-top">Recommended</div>
+            <div class="plan-header">
+              <h4>Pro Tutor</h4>
+              <p class="plan-price" id="pro-pricing-price">₹299<span class="price-period">/month</span></p>
+            </div>
+            <ul class="plan-features">
+              <li><i class="ti ti-check"></i> <strong>Unlimited</strong> doubt solving</li>
+              <li><i class="ti ti-check"></i> Detailed step solutions</li>
+              <li><i class="ti ti-check"></i> 2 personalized practice sets per question</li>
+              <li><i class="ti ti-check"></i> High-speed server priority</li>
+            </ul>
+            <button class="btn btn-primary btn-block" onclick="proceedToCheckout()">Upgrade to Pro</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- CHECKOUT SCREEN (STREET/RAZORPAY STYLE CARD & UPI PAY) -->
+      <div class="modal-body" id="checkout-screen-content" style="display:none;">
+        <button class="back-to-pricing" onclick="backToPricing()"><i class="ti ti-arrow-left"></i> Back to pricing</button>
+        <h4 class="checkout-title">Payment Details</h4>
+        <p class="checkout-subtitle" id="checkout-summary-text">Upgrade to VidyaBot Pro Tutor - ₹299 / month</p>
+        
+        <!-- Payment Methods Selector Tabs -->
+        <div class="payment-method-tabs">
+          <button type="button" class="pay-method-btn active" id="method-btn-card" onclick="setPaymentMethod('card')">
+            <i class="ti ti-credit-card"></i> Card
+          </button>
+          <button type="button" class="pay-method-btn" id="method-btn-upi" onclick="setPaymentMethod('upi')">
+            <i class="ti ti-brand-google-play"></i> UPI Pay
+          </button>
+        </div>
+
+        <form class="checkout-form" onsubmit="event.preventDefault(); simulatePayment();">
+          
+          <!-- CARD PAYMENT FORM -->
+          <div id="card-payment-form">
+            <div class="form-group">
+              <label for="card-holder">Card Holder Name</label>
+              <input type="text" id="card-holder" placeholder="e.g. John Doe">
+            </div>
+            
+            <div class="form-group">
+              <label for="card-number">Card Number</label>
+              <div class="card-input-container">
+                <input type="text" id="card-number" maxlength="19" placeholder="4111 2222 3333 4444" oninput="formatCardNumber(this)">
+                <span class="card-brand-icon"><i class="ti ti-credit-card"></i></span>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col form-group">
+                <label for="card-expiry">Expiry Date</label>
+                <input type="text" id="card-expiry" maxlength="5" placeholder="MM/YY" oninput="formatCardExpiry(this)">
+              </div>
+              <div class="col form-group">
+                <label for="card-cvv">CVV</label>
+                <input type="password" id="card-cvv" maxlength="3" placeholder="•••">
+              </div>
+            </div>
+          </div>
+
+          <!-- UPI PAYMENT FORM -->
+          <div id="upi-payment-form" style="display: none;">
+            <div class="form-group">
+              <label for="upi-id">UPI ID / VPA Address</label>
+              <input type="text" id="upi-id" placeholder="mobile@upi or username@okaxis">
+              <span class="input-field-desc">Enter your UPI ID to request a secure link in your app (GPay, PhonePe, Paytm, BHIM).</span>
+            </div>
+            
+            <div class="upi-qr-card">
+              <div class="qr-icon-wrap">
+                <i class="ti ti-qrcode"></i>
+              </div>
+              <div class="qr-text-meta">
+                <h5>Instant Scan & Pay</h5>
+                <p>Verify your UPI ID above or scan the secure link after verification.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="security-banner">
+            <i class="ti ti-shield-lock"></i>
+            <span>Secure 256-bit SSL encrypted transaction via Stripe / Razorpay.</span>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block btn-pay" id="pay-submit-btn">
+            <span>Pay securely</span> <i class="ti ti-lock"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- PAYMENT SUCCESS SCREEN -->
+      <div class="modal-body text-center" id="payment-success-content" style="display:none; padding: 40px 24px;">
+        <div class="success-checkmark-container">
+          <div class="checkmark-circle">
+            <i class="ti ti-check"></i>
+          </div>
+        </div>
+        <h3 class="success-title">Payment Successful!</h3>
+        <p class="success-desc">Congratulations! Your account has been upgraded to <strong>VidyaBot Pro</strong>. You now have unlimited access to study tools, practice questions, and high-speed explanations.</p>
+        <button class="btn btn-primary" onclick="closeSubscriptionModal()">Start Learning</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application script -->
+  <script src="app.js"></script>
+</body>
+</html>
